@@ -1,9 +1,10 @@
-# Azure for Students restrictions encountered
-
-| Restriction hit | Error message | Solution applied |
-|-----------------|---------------|------------------|
-| Imposed regions (5 allowed) | Policy limits deployment to indiasouthcentral, uaenorth, eastasia, indonesiacentral, koreacentral | Intersected with the Flex Consumption list (indiasouthcentral drops out), then tested Cosmos DB capacity first: koreacentral accepted it, so it became the single project region |
-| az provider register timeout | Connection to management.azure.com timed out | Re-checked state with az provider list, re-registered; all providers Registered |
-| MSYS2 /tmp not visible to Azure CLI (Windows) | az: /tmp/probes.yaml does not exist | Wrote the YAML to a git-ignored project folder (.local/) instead; secrets never committed |
-| Static Web Apps often outside allowed regions | policy violation at creation | Dashboard hosted as a Blob static website ($web); /api/recent CORS restricted to that origin |
-| GitHub OIDC subject includes numeric owner and repo IDs | AADSTS700213: no matching federated identity record for subject 'repo:nutesh-ai@357074234/dscc-churn-pipeline@1470236313:environment:production' | Read the exact subject from the failed login log and registered a second federated credential with that subject on the same managed identity (Contributor on the resource group only) |
+| Restriction or obstacle | What happened | Solution applied |
+|---|---|---|
+| Imposed regions (5 allowed) | Policy allows only indiasouthcentral, uaenorth, eastasia, indonesiacentral, koreacentral | Intersected with the Flex Consumption list (indiasouthcentral drops out), created Cosmos DB first as the capacity test: koreacentral accepted it and became the single project region |
+| Network timeout on provider registration | az provider register: connection to management.azure.com timed out | Re-checked state with az provider list, re-registered; all providers Registered |
+| Auto-created resource groups | DefaultResourceGroup-EA and NetworkWatcherRG (eastasia) appear in az group list | Both pre-date the project (created Nov 7 and Nov 18) and hold nothing from this pipeline; reported at clean-up instead of deleting groups other courses may use |
+| Static Web Apps often outside allowed regions | Not hit: avoided by design | Dashboard hosted as a Blob static website ($web); /api/recent CORS restricted to that origin |
+| MSYS2 shell paths invisible to the Azure CLI (Windows) | az: /tmp/probes.yaml does not exist | Wrote the YAML to a git-ignored project folder (.local/), deleted right after use so the connection string is never committed |
+| Azurite 3.37 rejects the newest storage API version | HttpResponseError: API version 2026-10-06 is not supported by Azurite | Local testing only: started Azurite with --skipApiVersionCheck; Azure itself is unaffected |
+| GitHub OIDC subject includes numeric owner and repo IDs | AADSTS700213: no matching federated identity record for the presented subject | Read the exact subject from the failed login log and added a second federated credential with that subject on the same identity (Contributor on the resource group only) |
+| Pushes rejected after files were added in the GitHub web interface | non-fast-forward: the remote contains work that you do not have locally | git pull --rebase before pushing; later changes made locally only |
