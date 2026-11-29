@@ -7,6 +7,9 @@ WORKDIR /build
 COPY api/requirements.txt .
 RUN pip install --no-compile -r requirements.txt \
  && find /opt/venv -type d \( -name tests -o -name test -o -name __pycache__ \) -prune -exec rm -rf {} + \
+ && find /opt/venv -name "*.pyi" -delete \
+ && rm -rf /opt/venv/lib/python3.12/site-packages/sklearn/datasets/data \
+           /opt/venv/lib/python3.12/site-packages/sklearn/datasets/descr \
  && rm -rf /opt/venv/lib/python3.12/site-packages/pip /opt/venv/bin/pip*
 
 # ---- Stage 2: slim runtime, non-root ----
