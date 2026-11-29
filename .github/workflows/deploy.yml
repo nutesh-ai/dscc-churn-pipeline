@@ -1,8 +1,56 @@
 name: Deploy
+
 on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  RG: rg-projet-nutesh
+  APP: api-nutesh
+  FUNC: func-nutesh
+  IMAGE: ghcr.io/${{ github.repository }}/api
+
 jobs:
-  placeholder:
+  deploy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    environment: production
     steps:
-      - run: echo "Deploy placeholder - OIDC deployment is added in the CI/CD phase"
+      - name: Resolve commit
+        id: ref
+        run: echo "sha=${{ github.event.workflow_run.head_sha || github.sha }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.ref.outputs.sha }}
+
+      - name: Azure login (OIDC, no secret)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Update the API to the commit image
+        run: az containerapp update -n "$APP" -g "$RG" --image "$IMAGE:${{ steps.ref.outputs.sha }}" -o none
+
+      - name: Deploy the Functions code
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ env.FUNC }}
+          package: functions
+          sku: flexconsumption
+          remote-build: true
+
+      - name: Check the deployed API version
+        run: |
+          sleep 30
+          curl -fsS --retry 6 --retry-delay 15 --retry-all-errors --max-time 90 \
+            https://api-nutesh.wittysky-4d391c8a.koreacentral.azurecontainerapps.io/version
