@@ -113,3 +113,9 @@ az eventgrid event-subscription create -n blob-to-dispatcher --source-resource-i
   --endpoint-type azurefunction --endpoint "$(az functionapp function show -n $FUNC -g $RG --function-name dispatcher --query id -o tsv)" \
   --included-event-types Microsoft.Storage.BlobCreated \
   --subject-begins-with /blobServices/default/containers/input/
+
+# GitHub's OIDC subject for this repo carries numeric IDs; register the exact subject seen in the login log
+az identity federated-credential create -n github-production-ids --identity-name $ID -g $RG \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject "repo:nutesh-ai@357074234/dscc-churn-pipeline@1470236313:environment:production" \
+  --audiences api://AzureADTokenExchange
