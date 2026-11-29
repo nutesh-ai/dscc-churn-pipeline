@@ -1,1 +1,6 @@
+ghcr.io/nutesh-ai/dscc-churn-pipeline/api:1.1.0  497MB
+churn-api:1.1.0-test  497MB
+ghcr.io/nutesh-ai/dscc-churn-pipeline/api:2f594417d3a113e73242bcb1f159b0c5610e2fa1  500MB
+ghcr.io/nutesh-ai/dscc-churn-pipeline/api:1.0.0  500MB
 churn-api:1.0.0  500MB
+ghcr 1.1.0 unpacked bytes: 497032692
